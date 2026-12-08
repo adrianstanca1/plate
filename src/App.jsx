@@ -64,7 +64,7 @@ export default function App() {
   const [people, setPeople] = useState(3);
   const [tipPercent, setTipPercent] = useState(18);
   const [customTip, setCustomTip] = useState(false);
-  const [customText, setCustomText] = useState('12');
+  const [customText, setCustomText] = useState('');
   const [copied, setCopied] = useState(false);
 
   const copySummary = async () => {
@@ -125,7 +125,7 @@ export default function App() {
   const subtotal = state ? state.totalCents : null;
   const tipCents = state ? state.grandTotalCents - state.totalCents : null;
   const money = (cents) => (cents === null ? '—' : formatCents(cents));
-  const shownTip = customTip && customValid ? tip : tipPercent;
+  const shownTip = customTip ? (customValid ? tip : null) : tipPercent;
   const summary = state
     ? `Plate — ${people} ${people === 1 ? 'person' : 'people'}\n${formatCents(state.totalCents)} + ${tip}% tip = ${formatCents(state.grandTotalCents)}\n${state.shares.map((share, index) => `${index + 1}. ${formatCents(share)}`).join('\n')}`
     : '';
@@ -181,7 +181,7 @@ export default function App() {
           <div className="field row">
             <div>
               <span className="label">People</span>
-              <span className="hint">Everyone at the table.</span>
+              <p className="hint">Everyone at the table.</p>
             </div>
             <div className="stepper">
               <button
@@ -219,13 +219,14 @@ export default function App() {
                   {value}%
                 </button>
               ))}
-              <label className={customTip ? 'chip chip-custom is-selected' : 'chip chip-custom'}>
+              <label className={customTip ? `chip chip-custom${tipProblem ? ' is-invalid' : ' is-selected'}` : 'chip chip-custom'}>
                 <input
                   type="number"
                   min="0"
                   max="100"
                   step="any"
                   inputMode="decimal"
+                  placeholder="Custom"
                   value={customText}
                   onChange={changeCustom}
                   aria-label="Custom tip percent"
@@ -243,7 +244,7 @@ export default function App() {
               <span>{money(subtotal)}</span>
             </div>
             <div className="breakdown-row">
-              <span>Tip {shownTip}%</span>
+              <span>Tip {shownTip === null ? '—' : `${shownTip}%`}</span>
               <span>{money(tipCents)}</span>
             </div>
             <div className="breakdown-grand">
