@@ -65,6 +65,7 @@ input:focus-visible {
 
 .brand {
   display: flex;
+  margin: 0;
   align-items: center;
   gap: 10px;
   font-family: var(--serif);
@@ -146,7 +147,7 @@ input:focus-visible {
 }
 
 .error {
-  color: var(--accent);
+  color: #a84124;
   font-weight: 600;
 }
 
@@ -277,7 +278,7 @@ input:focus-visible {
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -354,7 +355,8 @@ input:focus-visible {
 
 .plate-card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
   padding: 14px;
   background: var(--card);
@@ -379,6 +381,7 @@ input:focus-visible {
 .plate-art {
   flex: none;
   width: 64px;
+  margin: 0 auto;
   line-height: 0;
 }
 
@@ -389,6 +392,7 @@ input:focus-visible {
 }
 
 .plate-meta {
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -501,8 +505,6 @@ input:focus-visible {
 
   .plate-share {
     font-size: 18px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .plates-head {

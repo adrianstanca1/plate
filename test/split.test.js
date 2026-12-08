@@ -86,6 +86,11 @@ test('parses typed dollars with symbols, spaces and commas', () => {
   assert.equal(parseDollarsToCents(12.34), 1234);
 });
 
+test('accepts a trailing point while the user is still typing', () => {
+  assert.equal(parseDollarsToCents('100.'), 10000);
+  assert.equal(parseDollarsToCents('100.5'), 10050);
+});
+
 test('rejects text, more than two decimals and negatives', () => {
   for (const bad of ['', 'abc', '42.505', '-1', '1e3', '12,34,56']) {
     assert.throws(() => parseDollarsToCents(bad), InvalidInput);

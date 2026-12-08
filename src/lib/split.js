@@ -29,7 +29,7 @@ export function parseDollarsToCents(value) {
   const text = String(value).trim().replace(/\s/g, '');
   if (text === '') throw new InvalidInput('Enter an amount.', 'total');
   const body = text.replace(/^\$/, '');
-  if (!/^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/.test(body)) {
+  if (!/^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{0,2})?$/.test(body)) {
     throw new InvalidInput('Use dollars and cents, like 42.50.', 'total');
   }
   const [dollars, cents = '0'] = body.replace(/,/g, '').split('.');

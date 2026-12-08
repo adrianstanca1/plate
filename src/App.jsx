@@ -1,10 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  MAX_PEOPLE,
-  formatCents,
-  parseDollarsToCents,
-  splitState,
-} from './lib/split.js';
+import { MAX_PEOPLE, formatCents, parseDollarsToCents, splitState } from './lib/split.js';
 
 const TIPS = [10, 15, 18, 20];
 const TONES = [
@@ -79,34 +74,58 @@ export default function App() {
     }
   }, [totalText]);
 
-  const tip = customTip ? Number(customText) : tipPercent;
-  const state = useMemo(() => {
-    if (parsed.cents === null) return null;
-    return splitState({ totalCents: parsed.cents, people, tipPercent: tip });
-  }, [parsed.cents, people, tip]);
+  const customNumber = customText.trim() === '' ? NaN : Number(customText);
+  const customValid = Number.isFinite(customNumber) && customNumber >= 0 && customNumber <= 100;
+  const tip = customTip ? (customValid ? customNumber : NaN) : tipPercent;
+
+  const calculation = useMemo(() => {
+    if (parsed.cents === null) return { state: null, error: parsed.error };
+    if (customTip && !customValid) return { state: null, error: 'Use a tip from 0 to 100.' };
+    try {
+      return { state: splitState({ totalCents: parsed.cents, people, tipPercent: tip }), error: '' };
+    } catch (error) {
+      return { state: null, error: error instanceof Error ? error.message : 'That total cannot be split.' };
+    }
+  }, [parsed.cents, parsed.error, people, customTip, customValid, tip]);
+
+  const state = calculation.state;
+  const totalProblem = parsed.cents === null
+    ? parsed.error
+    : calculation.error && !(customTip && !customValid)
+      ? calculation.error
+      : '';
+  const tipProblem = customTip && !customValid ? 'Use a tip from 0 to 100.' : '';
+  const problem = totalProblem || tipProblem;
+  const emptyMessage = totalProblem
+    ? 'Fix the total to see the plates.'
+    : tipProblem
+      ? 'Fix the tip to see the plates.'
+      : 'Check the inputs to see the plates.';
+
+  const subtotal = state ? state.totalCents : null;
+  const tipCents = state ? state.grandTotalCents - state.totalCents : null;
+  const money = (cents) => (cents === null ? '—' : formatCents(cents));
+  const shownTip = customTip && customValid ? tip : tipPercent;
 
   const changeTotal = (event) => setTotalText(event.target.value);
   const changePeople = (delta) => setPeople((current) => Math.min(MAX_PEOPLE, Math.max(1, current + delta)));
   const chooseTip = (value) => {
     setCustomTip(false);
     setTipPercent(value);
+    setCustomText('');
   };
   const changeCustom = (event) => {
-    const next = Math.round(Math.min(100, Math.max(0, Number(event.target.value) || 0)));
-    setCustomText(String(next));
+    setCustomText(event.target.value);
     setCustomTip(true);
   };
-
-  const subtotal = parsed.cents ?? 0;
-  const tipCents = state ? state.grandTotalCents - subtotal : 0;
 
   return (
     <div className="page">
       <header className="topbar">
-        <div className="brand">
+        <h1 className="brand">
           <PlateMark />
           <span>Plate</span>
-        </div>
+        </h1>
         <p className="tagline">Split the bill, keep the cent.</p>
       </header>
 
@@ -127,12 +146,12 @@ export default function App() {
                 autoComplete="off"
                 value={totalText}
                 onChange={changeTotal}
-                aria-invalid={Boolean(parsed.error)}
+                aria-invalid={Boolean(totalProblem)}
                 aria-describedby="total-hint"
               />
             </div>
             <p className="hint" id="total-hint">
-              {parsed.error ? <span className="error">{parsed.error}</span> : 'Before tip, in dollars.'}
+              {totalProblem ? <span className="error">{totalProblem}</span> : 'Before tip, in dollars.'}
             </p>
           </div>
 
@@ -182,28 +201,31 @@ export default function App() {
                   type="number"
                   min="0"
                   max="100"
-                  step="1"
+                  step="any"
+                  inputMode="decimal"
                   value={customText}
                   onChange={changeCustom}
                   aria-label="Custom tip percent"
+                  aria-invalid={Boolean(tipProblem)}
                 />
                 <span>%</span>
               </label>
             </div>
+            {tipProblem ? <p className="hint error tip-error">{tipProblem}</p> : null}
           </div>
 
           <div className="breakdown">
             <div className="breakdown-row">
               <span>Subtotal</span>
-              <span>{formatCents(subtotal)}</span>
+              <span>{money(subtotal)}</span>
             </div>
             <div className="breakdown-row">
-              <span>Tip {tip}%</span>
-              <span>{formatCents(tipCents)}</span>
+              <span>Tip {shownTip}%</span>
+              <span>{money(tipCents)}</span>
             </div>
             <div className="breakdown-grand">
               <span>Total</span>
-              <span>{formatCents(state?.grandTotalCents ?? 0)}</span>
+              <span>{money(state ? state.grandTotalCents : null)}</span>
             </div>
           </div>
         </section>
@@ -212,12 +234,16 @@ export default function App() {
           <div className="plates-head">
             <h2>{state ? `${state.people} ${state.people === 1 ? 'plate' : 'plates'}` : 'Plates'}</h2>
             <span aria-live="polite">
-              {state ? `${formatCents(state.grandTotalCents)} · to the cent` : 'Enter a total to begin'}
+              {state
+                ? `${formatCents(state.grandTotalCents)} · to the cent`
+                : problem
+                  ? 'Check the inputs'
+                  : 'Enter a total to begin'}
             </span>
           </div>
 
           {state ? (
-            <div className="plate-grid" key={state.people}>
+            <div className="plate-grid" key={`${state.people}-${state.grandTotalCents}`}>
               {state.shares.map((share, index) => (
                 <PlateCard
                   key={index}
@@ -230,7 +256,7 @@ export default function App() {
             </div>
           ) : (
             <div className="empty">
-              <p>Fix the total to see the plates.</p>
+              <p>{emptyMessage}</p>
             </div>
           )}
         </section>
