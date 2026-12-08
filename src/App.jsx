@@ -22,34 +22,32 @@ function PlateMark() {
   );
 }
 
-function PlateArt({ tone }) {
+function PlateArt({ tone, index }) {
+  const motif = ['leaf', 'wave', 'star'][index % 3];
   return (
     <svg className="plate-svg" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="68" r="45" fill="#ece1cf" />
-      <circle cx="60" cy="68" r="45" fill="none" stroke={tone.rim} strokeWidth="10" />
-      <circle cx="60" cy="68" r="34" fill="#fffdf8" />
-      <circle cx="60" cy="68" r="34" fill="none" stroke="#e2d6c2" strokeWidth="2" />
-      <circle cx="60" cy="73" r="16" fill={tone.food} />
-      <circle cx="52" cy="67" r="4.5" fill="#fffdf8" opacity=".85" />
-      <circle cx="68" cy="77" r="3.5" fill="#fffdf8" opacity=".7" />
-      <path
-        d="M60 38c-6.4-7.4-14.6-4.2-14.6 3.6 0 6.4 8.4 8.2 14.6 1.8 6.2 6.4 14.6 5.6 14.6-1.8 0-7.8-8.2-11-14.6-3.6z"
-        fill={tone.rim}
-      />
-      <path d="M43 101c6.5 4.5 27.5 4.5 34 0" fill="none" stroke={tone.rim} strokeWidth="3" strokeLinecap="round" opacity=".45" />
+      <ellipse cx="63" cy="76" rx="45" ry="34" fill="rgba(30, 42, 36, 0.10)" />
+      <path d="M 18 62 C 20 42, 40 28, 62 28 C 84 28, 102 42, 104 62 C 102 82, 84 98, 62 98 C 40 98, 20 82, 18 62 Z" fill="#ece1cf" />
+      <path d="M 18 62 C 20 42, 40 28, 62 28 C 84 28, 102 42, 104 62 C 102 82, 84 98, 62 98 C 40 98, 20 82, 18 62 Z" fill="none" stroke={tone.rim} strokeWidth="10" strokeLinejoin="round" />
+      <path d="M 27 64 C 29 47, 44 35, 63 35 C 82 35, 97 47, 99 64 C 97 81, 82 93, 63 93 C 44 93, 29 81, 27 64 Z" fill="#fffdf8" />
+      <path d="M 27 64 C 29 47, 44 35, 63 35 C 82 35, 97 47, 99 64 C 97 81, 82 93, 63 93 C 44 93, 29 81, 27 64 Z" fill="none" stroke="#e2d6c2" strokeWidth="2" />
+      <path d="M 40 58 C 48 44, 64 42, 78 50" fill="none" stroke="#fffdf8" strokeWidth="6" strokeLinecap="round" opacity="0.8" />
+      {motif === 'leaf' && <path d="M 63 62 C 52 52, 52 40, 64 36 C 76 40, 76 54, 63 62 Z" fill={tone.rim} opacity="0.9" />}
+      {motif === 'wave' && <path d="M 44 66 q 6 -7 12 0 t 12 0 t 12 0" fill="none" stroke={tone.rim} strokeWidth="3" strokeLinecap="round" />}
+      {motif === 'star' && <path d="M 63 44 l 4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 Z" fill={tone.rim} opacity="0.9" />}
     </svg>
   );
 }
 
-function PlateCard({ index, share, total, tone }) {
+function PlateCard({ index, share, total, tone, name }) {
   const width = total === 0 ? 0 : Math.max(2, (share / total) * 100);
   return (
     <article className="plate-card" style={{ '--i': index }}>
       <div className="plate-art">
-        <PlateArt tone={tone} />
+        <PlateArt tone={tone} index={index} />
       </div>
       <div className="plate-meta">
-        <span className="plate-index">Plate {index + 1}</span>
+        <span className="plate-index">{name}</span>
         <span className="plate-share">{formatCents(share)}</span>
         <span
           className="plate-bar"
@@ -57,7 +55,7 @@ function PlateCard({ index, share, total, tone }) {
           aria-label={`Share of the bill: ${total ? Math.round((share / total) * 100) : 0}%`}
           title={total ? `${Math.round((share / total) * 100)}% of the bill` : 'Share of the bill'}
         >
-          <span style={{ width: `${width}%`, background: tone.rim }} />
+          {width > 0 && <span style={{ width: `${width}%`, background: tone.rim }} />}
         </span>
       </div>
     </article>
@@ -136,7 +134,7 @@ export default function App() {
   const money = (cents) => (cents === null ? '—' : formatCents(cents));
   const shownTip = customTip ? (customValid ? tip : null) : tipPercent;
   const summary = state
-    ? `Plate — ${people} ${people === 1 ? 'person' : 'people'}\n${formatCents(state.totalCents)} + ${tip}% tip = ${formatCents(state.grandTotalCents)}\n${state.shares.map((share, index) => `${index + 1}. ${formatCents(share)}`).join('\n')}`
+    ? `Plate — ${people} ${people === 1 ? 'person' : 'people'}\n${formatCents(state.totalCents)} + ${tip}% tip = ${formatCents(state.grandTotalCents)}\n${state.shares.map((share, index) => `${index === 0 ? 'You' : `Guest ${index}`} ${formatCents(share)}`).join('\n')}`
     : '';
 
   const changeTotal = (event) => setTotalText(event.target.value);
@@ -295,6 +293,7 @@ export default function App() {
                 <PlateCard
                   key={index}
                   index={index}
+                  name={index === 0 ? 'You' : `Guest ${index}`}
                   share={share}
                   total={state.grandTotalCents}
                   tone={TONES[index % TONES.length]}
