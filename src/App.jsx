@@ -74,9 +74,13 @@ export default function App() {
 
   const copySummary = async () => {
     if (!summary) return;
+    const done = () => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    };
     try {
       await navigator.clipboard.writeText(summary);
-      setCopied(true);
+      done();
     } catch {
       const area = document.createElement('textarea');
       area.value = summary;
@@ -87,7 +91,7 @@ export default function App() {
       area.select();
       const ok = document.execCommand('copy');
       document.body.removeChild(area);
-      if (ok) setCopied(true);
+      if (ok) done();
     }
   };
 
@@ -279,7 +283,7 @@ export default function App() {
               className="copy"
               onClick={copySummary}
               disabled={!state}
-              aria-label="Copy a per-person summary to the clipboard"
+              aria-label={copied ? 'Summary copied' : 'Copy a per-person summary to the clipboard'}
             >
               {copied ? 'Copied' : 'Copy summary'}
             </button>
