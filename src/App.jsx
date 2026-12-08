@@ -51,7 +51,12 @@ function PlateCard({ index, share, total, tone }) {
       <div className="plate-meta">
         <span className="plate-index">Plate {index + 1}</span>
         <span className="plate-share">{formatCents(share)}</span>
-        <span className="plate-bar">
+        <span
+          className="plate-bar"
+          role="img"
+          aria-label={`Share of the bill: ${total ? Math.round((share / total) * 100) : 0}%`}
+          title={total ? `${Math.round((share / total) * 100)}% of the bill` : 'Share of the bill'}
+        >
           <span style={{ width: `${width}%`, background: tone.rim }} />
         </span>
       </div>
@@ -131,6 +136,10 @@ export default function App() {
     : '';
 
   const changeTotal = (event) => setTotalText(event.target.value);
+  const formatTotal = () => {
+    if (parsed.cents === null) return;
+    setTotalText(formatCents(parsed.cents).replace('$', ''));
+  };
   const changePeople = (delta) => setPeople((current) => Math.min(MAX_PEOPLE, Math.max(1, current + delta)));
   const chooseTip = (value) => {
     setCustomTip(false);
@@ -169,6 +178,7 @@ export default function App() {
                 autoComplete="off"
                 value={totalText}
                 onChange={changeTotal}
+                onBlur={formatTotal}
                 aria-invalid={Boolean(totalProblem)}
                 aria-describedby="total-hint"
               />

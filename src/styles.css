@@ -8,7 +8,7 @@
   --green: #2f5d50;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --plate-art: 76px;
+  --plate-art: 88px;
   --plate-share: 24px;
   --plate-pad: 16px;
   --plate-gap: 14px;
@@ -221,10 +221,15 @@ input:focus-visible {
   color: var(--ink);
   display: grid;
   place-items: center;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 
 .stepper button:hover:not(:disabled) {
   background: #f1e7d6;
+}
+
+.stepper button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .stepper button:disabled {
@@ -260,11 +265,15 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .chip:hover {
   border-color: #c9b99d;
+}
+
+.chip:active {
+  transform: translateY(1px);
 }
 
 .chip.is-selected {
@@ -319,7 +328,7 @@ input:focus-visible {
   color: var(--accent);
 }
 
-.chip-custom input:focus {
+.chip-custom input:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -392,11 +401,16 @@ input:focus-visible {
   padding: 10px 14px;
   min-height: 44px;
   white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .copy:hover:not(:disabled) {
   border-color: var(--green);
   color: var(--green);
+}
+
+.copy:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .copy:disabled {
@@ -422,6 +436,7 @@ input:focus-visible {
   box-shadow: 0 16px 34px -30px rgba(30, 42, 36, 0.8);
   animation: drop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(min(var(--i), 6) * 30ms);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 @keyframes drop {
@@ -438,6 +453,17 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .plate-card {
     animation: none;
+  }
+
+  .plate-card:hover {
+    transform: none;
+  }
+}
+
+@media (hover: hover) {
+  .plate-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 22px 40px -32px rgba(30, 42, 36, 0.85);
   }
 }
 
@@ -481,8 +507,8 @@ input:focus-visible {
 
 .plate-bar {
   display: block;
-  height: 4px;
-  margin-top: 4px;
+  height: 6px;
+  margin-top: 6px;
   border-radius: 999px;
   background: #efe6d7;
   overflow: hidden;
@@ -563,7 +589,7 @@ input:focus-visible {
   }
 
   .plate-art {
-    width: 52px;
+    width: 64px;
   }
 
   .plate-share {
