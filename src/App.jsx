@@ -1,0 +1,245 @@
+import { useMemo, useState } from 'react';
+import {
+  MAX_PEOPLE,
+  formatCents,
+  parseDollarsToCents,
+  splitState,
+} from './lib/split.js';
+
+const TIPS = [10, 15, 18, 20];
+const TONES = [
+  { rim: '#2f5d50', food: '#d9a441' },
+  { rim: '#b8492a', food: '#e0b55a' },
+  { rim: '#b07d2b', food: '#3f6f5c' },
+  { rim: '#4a6d8a', food: '#d9a441' },
+  { rim: '#7a4a6b', food: '#d9a441' },
+  { rim: '#3f7f6a', food: '#c9763f' },
+];
+
+function PlateMark() {
+  return (
+    <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="21" r="16" fill="#f4ede1" />
+      <circle cx="20" cy="21" r="16" fill="none" stroke="#2f5d50" strokeWidth="3" />
+      <circle cx="20" cy="21" r="11" fill="none" stroke="#2f5d50" strokeWidth="2" />
+      <path d="M20 13c-3.2 4-3.2 9 0 13 3.2-4 3.2-9 0-13z" fill="#b8492a" />
+    </svg>
+  );
+}
+
+function PlateArt({ tone }) {
+  return (
+    <svg className="plate-svg" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="68" r="45" fill="#ece1cf" />
+      <circle cx="60" cy="68" r="45" fill="none" stroke={tone.rim} strokeWidth="10" />
+      <circle cx="60" cy="68" r="34" fill="#fffdf8" />
+      <circle cx="60" cy="68" r="34" fill="none" stroke="#e2d6c2" strokeWidth="2" />
+      <circle cx="60" cy="73" r="16" fill={tone.food} />
+      <circle cx="52" cy="67" r="4.5" fill="#fffdf8" opacity=".85" />
+      <circle cx="68" cy="77" r="3.5" fill="#fffdf8" opacity=".7" />
+      <path
+        d="M60 38c-6.4-7.4-14.6-4.2-14.6 3.6 0 6.4 8.4 8.2 14.6 1.8 6.2 6.4 14.6 5.6 14.6-1.8 0-7.8-8.2-11-14.6-3.6z"
+        fill={tone.rim}
+      />
+      <path d="M43 101c6.5 4.5 27.5 4.5 34 0" fill="none" stroke={tone.rim} strokeWidth="3" strokeLinecap="round" opacity=".45" />
+    </svg>
+  );
+}
+
+function PlateCard({ index, share, total, tone }) {
+  const width = total === 0 ? 0 : Math.max(2, (share / total) * 100);
+  return (
+    <article className="plate-card" style={{ '--i': index }}>
+      <div className="plate-art">
+        <PlateArt tone={tone} />
+      </div>
+      <div className="plate-meta">
+        <span className="plate-index">Plate {index + 1}</span>
+        <span className="plate-share">{formatCents(share)}</span>
+        <span className="plate-bar">
+          <span style={{ width: `${width}%`, background: tone.rim }} />
+        </span>
+      </div>
+    </article>
+  );
+}
+
+export default function App() {
+  const [totalText, setTotalText] = useState('142.00');
+  const [people, setPeople] = useState(3);
+  const [tipPercent, setTipPercent] = useState(18);
+  const [customTip, setCustomTip] = useState(false);
+  const [customText, setCustomText] = useState('12');
+
+  const parsed = useMemo(() => {
+    try {
+      return { cents: parseDollarsToCents(totalText), error: '' };
+    } catch (error) {
+      return { cents: null, error: error.message };
+    }
+  }, [totalText]);
+
+  const tip = customTip ? Number(customText) : tipPercent;
+  const state = useMemo(() => {
+    if (parsed.cents === null) return null;
+    return splitState({ totalCents: parsed.cents, people, tipPercent: tip });
+  }, [parsed.cents, people, tip]);
+
+  const changeTotal = (event) => setTotalText(event.target.value);
+  const changePeople = (delta) => setPeople((current) => Math.min(MAX_PEOPLE, Math.max(1, current + delta)));
+  const chooseTip = (value) => {
+    setCustomTip(false);
+    setTipPercent(value);
+  };
+  const changeCustom = (event) => {
+    const next = Math.round(Math.min(100, Math.max(0, Number(event.target.value) || 0)));
+    setCustomText(String(next));
+    setCustomTip(true);
+  };
+
+  const subtotal = parsed.cents ?? 0;
+  const tipCents = state ? state.grandTotalCents - subtotal : 0;
+
+  return (
+    <div className="page">
+      <header className="topbar">
+        <div className="brand">
+          <PlateMark />
+          <span>Plate</span>
+        </div>
+        <p className="tagline">Split the bill, keep the cent.</p>
+      </header>
+
+      <main className="layout">
+        <section className="controls" aria-label="Bill details">
+          <div className="field">
+            <label className="label" htmlFor="total">
+              The bill
+            </label>
+            <div className="money">
+              <span className="money-sign" aria-hidden="true">
+                $
+              </span>
+              <input
+                id="total"
+                className="money-input"
+                inputMode="decimal"
+                autoComplete="off"
+                value={totalText}
+                onChange={changeTotal}
+                aria-invalid={Boolean(parsed.error)}
+                aria-describedby="total-hint"
+              />
+            </div>
+            <p className="hint" id="total-hint">
+              {parsed.error ? <span className="error">{parsed.error}</span> : 'Before tip, in dollars.'}
+            </p>
+          </div>
+
+          <div className="field row">
+            <div>
+              <span className="label">People</span>
+              <span className="hint">Everyone at the table.</span>
+            </div>
+            <div className="stepper">
+              <button
+                type="button"
+                onClick={() => changePeople(-1)}
+                disabled={people <= 1}
+                aria-label="One fewer person"
+              >
+                −
+              </button>
+              <span className="stepper-value" aria-live="polite">
+                {people}
+              </span>
+              <button
+                type="button"
+                onClick={() => changePeople(1)}
+                disabled={people >= MAX_PEOPLE}
+                aria-label="One more person"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div className="field">
+            <span className="label">Tip</span>
+            <div className="tips">
+              {TIPS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={!customTip && tipPercent === value ? 'chip is-selected' : 'chip'}
+                  onClick={() => chooseTip(value)}
+                >
+                  {value}%
+                </button>
+              ))}
+              <label className={customTip ? 'chip chip-custom is-selected' : 'chip chip-custom'}>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={customText}
+                  onChange={changeCustom}
+                  aria-label="Custom tip percent"
+                />
+                <span>%</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="breakdown">
+            <div className="breakdown-row">
+              <span>Subtotal</span>
+              <span>{formatCents(subtotal)}</span>
+            </div>
+            <div className="breakdown-row">
+              <span>Tip {tip}%</span>
+              <span>{formatCents(tipCents)}</span>
+            </div>
+            <div className="breakdown-grand">
+              <span>Total</span>
+              <span>{formatCents(state?.grandTotalCents ?? 0)}</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="plates" aria-label="Plates">
+          <div className="plates-head">
+            <h2>{state ? `${state.people} ${state.people === 1 ? 'plate' : 'plates'}` : 'Plates'}</h2>
+            <span aria-live="polite">
+              {state ? `${formatCents(state.grandTotalCents)} · to the cent` : 'Enter a total to begin'}
+            </span>
+          </div>
+
+          {state ? (
+            <div className="plate-grid" key={state.people}>
+              {state.shares.map((share, index) => (
+                <PlateCard
+                  key={index}
+                  index={index}
+                  share={share}
+                  total={state.grandTotalCents}
+                  tone={TONES[index % TONES.length]}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="empty">
+              <p>Fix the total to see the plates.</p>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className="footer">
+        <span>Everything stays in this browser. The page charges nothing and sends no data.</span>
+        <span>Plate keeps the arithmetic honest.</span>
+      </footer>
+    </div>
+  );
+}
