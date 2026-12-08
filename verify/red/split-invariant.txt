@@ -1,0 +1,50 @@
+# made by 100x verify mutate
+# command: npm test
+# defect: src/lib/split.js:47 operand: delete !Number.isInteger(totalCents) ||
+# exit: 1
+# digest: 5aafc2fdfc89fc04
+FAIL  split-invariant. a planted defect made the check fail at src/lib/split.js:47: operand: delete !Number.isInteger(totalCents) || (exit 1)
+> plate@0.1.0 test
+> node --test
+
+✔ known answer: $100.00, 4 people, 18% tip gives $29.50 each (6.66797ms)
+✔ a single cent goes to the first plate and nothing is lost (0.686371ms)
+✔ remainder cents are spread with at most one cent between shares (0.429569ms)
+✔ the shares always sum to the grand total across a wide range (852.893422ms)
+✔ zero total and one person are valid (0.690941ms)
+✖ rejects totals outside 0 to $1,000,000.00 (2.721773ms)
+✔ rejects people outside 1 to 24 and non-whole people (0.496123ms)
+✔ rejects tips outside 0 to 100 and non-finite tips (0.583097ms)
+✔ a refused call does not change the inputs it was given (0.593157ms)
+✔ parses typed dollars with symbols, spaces and commas (1.809225ms)
+✔ accepts a trailing point while the user is still typing (0.357483ms)
+✔ rejects text, more than two decimals and negatives (0.485424ms)
+✔ formats cents with a thousands separator and two decimals (0.351803ms)
+✔ splitState exposes the grand total and the shares together (0.51032ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1070.367322
+
+✖ failing tests:
+
+test at test/split.test.js:58:1
+✖ rejects totals outside 0 to $1,000,000.00 (2.721773ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (InvalidInput).
+      at TestContext.<anonymous> (file://<project>/test/split.test.js:60:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

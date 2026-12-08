@@ -65,6 +65,26 @@ export default function App() {
   const [tipPercent, setTipPercent] = useState(18);
   const [customTip, setCustomTip] = useState(false);
   const [customText, setCustomText] = useState('12');
+  const [copied, setCopied] = useState(false);
+
+  const copySummary = async () => {
+    if (!summary) return;
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(area);
+      if (ok) setCopied(true);
+    }
+  };
 
   const parsed = useMemo(() => {
     try {
@@ -106,6 +126,9 @@ export default function App() {
   const tipCents = state ? state.grandTotalCents - state.totalCents : null;
   const money = (cents) => (cents === null ? '—' : formatCents(cents));
   const shownTip = customTip && customValid ? tip : tipPercent;
+  const summary = state
+    ? `Plate — ${people} ${people === 1 ? 'person' : 'people'}\n${formatCents(state.totalCents)} + ${tip}% tip = ${formatCents(state.grandTotalCents)}\n${state.shares.map((share, index) => `${index + 1}. ${formatCents(share)}`).join('\n')}`
+    : '';
 
   const changeTotal = (event) => setTotalText(event.target.value);
   const changePeople = (delta) => setPeople((current) => Math.min(MAX_PEOPLE, Math.max(1, current + delta)));
@@ -240,6 +263,15 @@ export default function App() {
                   ? 'Check the inputs'
                   : 'Enter a total to begin'}
             </span>
+            <button
+              type="button"
+              className="copy"
+              onClick={copySummary}
+              disabled={!state}
+              aria-label="Copy a per-person summary to the clipboard"
+            >
+              {copied ? 'Copied' : 'Copy summary'}
+            </button>
           </div>
 
           {state ? (

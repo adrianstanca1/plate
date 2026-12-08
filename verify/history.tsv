@@ -1,0 +1,6 @@
+ts	id	event	commit	hash	note	result
+2026-12-08T22:14:58Z	split-invariant	add	46db149	6e4fc6e68607fab3	For every reachable total, people and tip, sum(shares) equals the grand total and shares.length equals people.	unchecked
+2026-12-08T22:15:03Z	split-invariant	run	46db149	6e4fc6e68607fab3	exit 0, 1.6 s	holds
+2026-12-08T22:15:29Z	split-invariant	mutate	46db149	6e4fc6e68607fab3	killed 2, survived 3, invalid 0. 5 planted of 138 possible, seed 1. Report in verify/mutation/split-invariant.txt	killed 2 of 5
+2026-12-08T22:15:48Z	waived-src-app-jsx	waive	46db149		UI wiring and app bootstrap: no arithmetic rule of its own. The split logic it calls is covered by split-invariant, and the browser UI check exercises the people/tip recompute path.	waived
+2026-12-08T22:15:48Z	waived-src-main-jsx	waive	46db149		UI wiring and app bootstrap: no arithmetic rule of its own. The split logic it calls is covered by split-invariant, and the browser UI check exercises the people/tip recompute path.	waived

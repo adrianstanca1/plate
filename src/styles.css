@@ -347,6 +347,27 @@ input:focus-visible {
   color: var(--muted);
 }
 
+.copy {
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 14px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.copy:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.copy:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .plate-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
