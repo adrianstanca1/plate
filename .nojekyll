@@ -1,0 +1,2 @@
+# This file prevents GitHub Pages from running Jekyll.
+# Vite-built static sites should not be processed by Jekyll.
