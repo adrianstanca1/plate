@@ -5,5 +5,5 @@ export default defineConfig({
   plugins: [react()],
   base: "/plate/",
   server: { port: 4173, strictPort: true },
-  // GitHub Pages deployment config - base path: /plate/
+  // VPS deployment config for cortexbuildpro.com/plate/ subpath
 });
