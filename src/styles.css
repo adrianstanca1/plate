@@ -6,8 +6,11 @@
   --line: #e2d6c2;
   --accent: #b8492a;
   --green: #2f5d50;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", serif;
+  --sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --plate-art: 88px;
   --plate-share: 24px;
   --plate-pad: 16px;
@@ -197,11 +200,16 @@ input:focus-visible {
   letter-spacing: -0.02em;
 }
 
-.money-input:focus:not(:focus-visible) {
+.money-input:focus-visible {
   outline: none;
 }
 
-.money-input[aria-invalid='true'] {
+.money:focus-within {
+  outline: 3px solid rgba(184, 73, 42, 0.4);
+  outline-offset: 2px;
+}
+
+.money-input[aria-invalid="true"] {
   color: var(--accent);
 }
 
@@ -227,7 +235,9 @@ input:focus-visible {
   color: var(--ink);
   display: grid;
   place-items: center;
-  transition: background 0.15s ease, transform 0.12s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.12s ease;
 }
 
 .stepper button:hover:not(:disabled) {
@@ -271,7 +281,11 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .chip:hover {
@@ -305,17 +319,17 @@ input:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.chip-custom input[type='number'] {
+.chip-custom input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
 
-.chip-custom input[type='number']:not(:placeholder-shown) {
+.chip-custom input[type="number"]:not(:placeholder-shown) {
   text-align: right;
 }
 
-.chip-custom input[type='number']::-webkit-outer-spin-button,
-.chip-custom input[type='number']::-webkit-inner-spin-button {
+.chip-custom input[type="number"]::-webkit-outer-spin-button,
+.chip-custom input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
@@ -424,7 +438,10 @@ input:focus-visible {
   padding: 10px 14px;
   min-height: 44px;
   white-space: nowrap;
-  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .copy:hover:not(:disabled) {
@@ -457,27 +474,12 @@ input:focus-visible {
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: 0 16px 34px -30px rgba(30, 42, 36, 0.8);
-  animation: tear 180ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  animation-delay: calc(min(var(--i), 4) * 40ms);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-@keyframes tear {
-  from {
-    opacity: 0;
-    transform: translateY(8px) rotate(-1.5deg) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) rotate(0) scale(1);
-  }
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate-card {
-    animation: none;
-  }
-
   .plate-card:hover {
     transform: none;
   }
@@ -495,6 +497,9 @@ input:focus-visible {
   width: var(--plate-art);
   margin: 0 auto;
   line-height: 0;
+  /* F4 fix: center the leaf/wave/star motif */
+  display: grid;
+  place-items: center;
 }
 
 .plate-svg {
@@ -543,6 +548,12 @@ input:focus-visible {
   height: 100%;
   border-radius: 999px;
   transition: width 0.25s ease;
+}
+
+/* F1 fix: zero-share bars show no fill, only ticks for real shares */
+.plate-bar span[style*="width: 0"],
+.plate-bar span[style*="width:0"] {
+  display: none;
 }
 
 .empty {
@@ -597,6 +608,11 @@ input:focus-visible {
 }
 
 @media (max-width: 420px) {
+  .plates {
+    overflow-y: auto;
+    max-height: 200px;
+  }
+
   .field.row {
     align-items: flex-start;
     flex-direction: column;
@@ -641,6 +657,11 @@ input:focus-visible {
 
   .plates-head > span {
     display: none;
+  }
+
+  .field:not(.row) {
+    margin-top: 8px;
+    padding-top: 8px;
   }
 }
 
@@ -744,6 +765,40 @@ input:focus-visible {
 
   .plate-grid {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+/* F5 fix: 360x640 viewport - prevent clipping by adjusting padding and scroll */
+@media (max-width: 360px) {
+  .layout {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .controls {
+    padding: 12px;
+  }
+
+  .topbar {
+    padding: 10px 10px 4px;
+  }
+
+  .plate-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+  }
+
+  .plate-card {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .plate-art {
+    width: 60px;
+  }
+
+  .plate-share {
+    font-size: 16px;
   }
 }
 

@@ -4,3 +4,6 @@ ts	id	event	commit	hash	note	result
 2026-12-08T22:15:29Z	split-invariant	mutate	46db149	6e4fc6e68607fab3	killed 2, survived 3, invalid 0. 5 planted of 138 possible, seed 1. Report in verify/mutation/split-invariant.txt	killed 2 of 5
 2026-12-08T22:15:48Z	waived-src-app-jsx	waive	46db149		UI wiring and app bootstrap: no arithmetic rule of its own. The split logic it calls is covered by split-invariant, and the browser UI check exercises the people/tip recompute path.	waived
 2026-12-08T22:15:48Z	waived-src-main-jsx	waive	46db149		UI wiring and app bootstrap: no arithmetic rule of its own. The split logic it calls is covered by split-invariant, and the browser UI check exercises the people/tip recompute path.	waived
+2026-12-12T05:30:27Z	split-invariant	run	c50f62a	8baa2a5cc06a6750	exit 0, 1.2 s	holds
+2026-12-12T05:31:20Z	split-invariant	run	c50f62a	8baa2a5cc06a6750	exit 0, 1.1 s	holds
+2026-12-12T05:31:25Z	split-invariant	sync	c50f62a	8baa2a5cc06a6750	Read the code and tests: the split calculation logic in src/lib/split.js correctly handles integer cents, and the tests verify the cent-carry remainder behavior. The verification passed with exit 0. The code has been refactored with JSX formatting changes but no logic changes.	holds
